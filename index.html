@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Tebak Angka</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+        }
+
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .instructions h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+
+        .game-area {
+            margin: 25px 0;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #guess-input {
+            width: 120px;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px 0 0 8px;
+            font-size: 1.2rem;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        #guess-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        #guess-btn {
+            padding: 12px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        #guess-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message.info {
+            background-color: #d6eaf8;
+            color: #2874a6;
+        }
+
+        .message.success {
+            background-color: #d5f5e3;
+            color: #1d8348;
+        }
+
+        .message.warning {
+            background-color: #fdebd0;
+            color: #b9770e;
+        }
+
+        .message.error {
+            background-color: #fadbd8;
+            color: #c0392b;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            width: 45%;
+        }
+
+        .stat-box h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .history {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        #guesses-list {
+            list-style-type: none;
+            text-align: left;
+        }
+
+        #guesses-list li {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #guesses-list li:last-child {
+            border-bottom: none;
+        }
+
+        .guess-value {
+            font-weight: bold;
+        }
+
+        .guess-feedback {
+            color: #7f8c8d;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        #restart-btn {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        #restart-btn:hover {
+            background-color: #27ae60;
+        }
+
+        #hint-btn {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        #hint-btn:hover {
+            background-color: #d35400;
+        }
+
+        /* Animasi */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+
+        .shake {
+            animation: shake 0.3s ease;
+        }
+
+        /* Responsif */
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            #guess-input {
+                width: 100%;
+                border-radius: 8px;
+                margin-bottom: 10px;
+            }
+            
+            #guess-btn {
+                width: 100%;
+                border-radius: 8px;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .stat-box {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Game Tebak Angka</h1>
+        
+        <div class="instructions">
+            <h2>Cara Bermain:</h2>
+            <ul>
+                <li>Saya telah memilih sebuah angka antara 1 hingga 100.</li>
+                <li>Tugas Anda adalah menebak angka tersebut.</li>
+                <li>Setiap kali menebak, saya akan memberi petunjuk apakah tebakan Anda terlalu tinggi atau terlalu rendah.</li>
+                <li>Tebak dengan sesedikit mungkin percobaan!</li>
+            </ul>
+        </div>
+        
+        <div class="game-area">
+            <div class="input-group">
+                <input type="number" id="guess-input" min="1" max="100" placeholder="Masukkan tebakan">
+                <button id="guess-btn">Tebak!</button>
+            </div>
+            
+            <div class="message info" id="message">
+                Silakan masukkan tebakan pertama Anda...
+            </div>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <h3>Jumlah Tebakan</h3>
+                    <div class="stat-value" id="attempts">0</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Rentang Angka</h3>
+                    <div class="stat-value" id="range">1 - 100</div>
+                </div>
+            </div>
+            
+            <div class="history">
+                <h3>Riwayat Tebakan</h3>
+                <ul id="guesses-list"></ul>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button id="restart-btn">Main Lagi</button>
+            <button id="hint-btn">Minta Petunjuk</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elemen DOM
+            const guessInput = document.getElementById('guess-input');
+            const guessBtn = document.getElementById('guess-btn');
+            const messageDiv = document.getElementById('message');
+            const attemptsDiv = document.getElementById('attempts');
+            const rangeDiv = document.getElementById('range');
+            const guessesList = document.getElementById('guesses-list');
+            const restartBtn = document.getElementById('restart-btn');
+            const hintBtn = document.getElementById('hint-btn');
+            
+            // Variabel game
+            let secretNumber;
+            let attempts = 0;
+            let minRange = 1;
+            let maxRange = 100;
+            let gameOver = false;
+            let previousGuesses = [];
+            
+            // Inisialisasi game
+            initGame();
+            
+            // Fungsi inisialisasi game
+            function initGame() {
+                secretNumber = generateRandomNumber(minRange, maxRange);
+                attempts = 0;
+                gameOver = false;
+                previousGuesses = [];
+                
+                updateDisplay();
+                setMessage("Saya telah memilih angka antara " + minRange + " dan " + maxRange + ". Coba tebak!", "info");
+                
+                guessInput.focus();
+            }
+            
+            // Fungsi menghasilkan angka acak
+            function generateRandomNumber(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+            
+            // Fungsi mengupdate tampilan
+            function updateDisplay() {
+                attemptsDiv.textContent = attempts;
+                rangeDiv.textContent = minRange + " - " + maxRange;
+                
+                // Kosongkan riwayat tebakan
+                guessesList.innerHTML = '';
+                
+                // Tambahkan riwayat tebakan
+                previousGuesses.forEach(guess => {
+                    const li = document.createElement('li');
+                    
+                    const guessValue = document.createElement('span');
+                    guessValue.className = 'guess-value';
+                    guessValue.textContent = guess.value;
+                    
+                    const guessFeedback = document.createElement('span');
+                    guessFeedback.className = 'guess-feedback';
+                    
+                    if (guess.feedback === "high") {
+                        guessFeedback.textContent = "Terlalu tinggi";
+                    } else if (guess.feedback === "low") {
+                        guessFeedback.textContent = "Terlalu rendah";
+                    } else {
+                        guessFeedback.textContent = "TEPAT!";
+                    }
+                    
+                    li.appendChild(guessValue);
+                    li.appendChild(guessFeedback);
+                    guessesList.appendChild(li);
+                });
+            }
+            
+            // Fungsi mengatur pesan
+            function setMessage(msg, type) {
+                messageDiv.textContent = msg;
+                messageDiv.className = "message " + type;
+            }
+            
+            // Fungsi memeriksa tebakan
+            function checkGuess() {
+                if (gameOver) return;
+                
+                const userGuess = parseInt(guessInput.value);
+                
+                // Validasi input
+                if (isNaN(userGuess) || userGuess < minRange || userGuess > maxRange) {
+                    setMessage("Masukkan angka antara " + minRange + " dan " + maxRange + "!", "error");
+                    guessInput.classList.add('shake');
+                    setTimeout(() => guessInput.classList.remove('shake'), 300);
+                    guessInput.value = "";
+                    guessInput.focus();
+                    return;
+                }
+                
+                attempts++;
+                guessInput.value = "";
+                
+                // Periksa tebakan
+                if (userGuess === secretNumber) {
+                    // Tebakan benar
+                    setMessage("Selamat! Anda menebak angka " + secretNumber + " dalam " + attempts + " percobaan.", "success");
+                    gameOver = true;
+                    previousGuesses.push({value: userGuess, feedback: "correct"});
+                } else if (userGuess < secretNumber) {
+                    // Tebakan terlalu rendah
+                    setMessage("Terlalu rendah! Coba angka yang lebih tinggi.", "warning");
+                    minRange = Math.max(minRange, userGuess + 1);
+                    previousGuesses.push({value: userGuess, feedback: "low"});
+                } else {
+                    // Tebakan terlalu tinggi
+                    setMessage("Terlalu tinggi! Coba angka yang lebih rendah.", "warning");
+                    maxRange = Math.min(maxRange, userGuess - 1);
+                    previousGuesses.push({value: userGuess, feedback: "high"});
+                }
+                
+                updateDisplay();
+                guessInput.focus();
+            }
+            
+            // Fungsi memberikan petunjuk
+            function giveHint() {
+                if (gameOver) return;
+                
+                // Beri petunjuk apakah angka genap/ganjil
+                const isEven = secretNumber % 2 === 0;
+                setMessage("Petunjuk: Angka yang saya pilih adalah angka " + (isEven ? "genap" : "ganjil") + ".", "info");
+                
+                // Animasi tombol petunjuk
+                hintBtn.classList.add('pulse');
+                setTimeout(() => hintBtn.classList.remove('pulse'), 500);
+            }
+            
+            // Event listeners
+            guessBtn.addEventListener('click', checkGuess);
+            
+            guessInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkGuess();
+                }
+            });
+            
+            restartBtn.addEventListener('click', function() {
+                initGame();
+                
+                // Animasi tombol restart
+                restartBtn.classList.add('pulse');
+                setTimeout(() => restartBtn.classList.remove('pulse'), 500);
+            });
+            
+            hintBtn.addEventListener('click', giveHint);
+        });
+    </script>
+</body>
+</html>
